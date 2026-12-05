@@ -45,6 +45,7 @@ For cloud deployment, see [architecture and deployment notes](docs/ARCHITECTURE.
 
 Small, tested builds, each in its own folder with its own README, tests and sources.
 
+- [african-gradients](projects/2026-12-05-african-gradients/): how differently natural selection has acted inside Africa. APOL1 G1, the kidney-disease risk allele, differentiates Nigerian from Kenyan panels five times more strongly than Europeans differ from West Africans across their whole genomes, while sickle and Duffy-null show no differentiation at all.
 - [epistasis-gap](projects/2026-12-05-epistasis-gap/): how much evidence an alignment really carries that two protein sites are coupled, once shared ancestry is accounted for. Shows that the usual permutation null flags 56–75% of uncoupled pairs at a nominal 5% level, and that eight times the sequences buys almost no power.
 - [TrialGap](projects/2026-12-04-trialgap/): a dependency-free audit of the mismatch between clinical trial enrolment and a chosen disease-burden reference.
 - [Channel Spillover Lab](projects/2026-11-18-channel-spillover-lab/): an educational simulation of channel spillover in multiplexed images.

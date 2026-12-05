@@ -1,0 +1,211 @@
+{
+ "meta": {
+  "source": "Ensembl REST /variation/human/{rsid}?pops=1",
+  "frequency_set": "1000GENOMES:phase_3",
+  "retrieved": "2026-12-05",
+  "retrieved_by": "WebFetch against https://rest.ensembl.org (shell egress to rest.ensembl.org is blocked in the build environment)",
+  "populations": {
+   "YRI": "Yoruba, Ibadan, Nigeria",
+   "LWK": "Luhya, Webuye, Kenya",
+   "GWD": "Mandinka, Gambia",
+   "MSL": "Mende, Sierra Leone",
+   "ESN": "Esan, Nigeria",
+   "ACB": "African Caribbean, Barbados",
+   "ASW": "African ancestry, southwest USA",
+   "AFR": "all African-ancestry panels pooled",
+   "EUR": "European panels pooled",
+   "EAS": "East Asian panels pooled",
+   "SAS": "South Asian panels pooled",
+   "AMR": "admixed American panels pooled",
+   "ALL": "all phase 3 samples"
+  },
+  "continental_pools": [
+   "ALL",
+   "AFR",
+   "EUR",
+   "EAS",
+   "SAS",
+   "AMR"
+  ],
+  "african_panels": [
+   "YRI",
+   "ESN",
+   "GWD",
+   "MSL",
+   "LWK"
+  ],
+  "diaspora_panels": [
+   "ACB",
+   "ASW"
+  ],
+  "baselines": {
+   "genome_wide_fst_YRI_LWK": {
+    "value": 0.008,
+    "source": "Bryc et al., Genome-wide comparison of African-ancestry populations from CARe and other cohorts, Am J Hum Genet"
+   },
+   "genome_wide_fst_CEU_YRI": {
+    "value": 0.071,
+    "source": "1000 Genomes Project Consortium, Nature 467:1061 (2010), doi:10.1038/nature09534"
+   }
+  },
+  "reported_allele_note": "freq is the frequency of the listed derived//focal allele; the complementary allele carries 1-p."
+ },
+ "loci": [
+  {
+   "rsid": "rs334",
+   "gene": "HBB",
+   "label": "HbS sickle Glu6Val",
+   "chrom": "11",
+   "pos": 5227002,
+   "consequence": "missense_variant",
+   "allele": "A",
+   "x_linked": false,
+   "selective_agent": "Plasmodium falciparum malaria (heterozygote advantage)",
+   "freq": {
+    "ALL": 0.0273562300319489,
+    "AFR": 0.0998487140695915,
+    "EUR": 0.0,
+    "EAS": 0.0,
+    "SAS": 0.0,
+    "AMR": 0.00720461095100865,
+    "YRI": 0.138888888888889,
+    "LWK": 0.101010101010101,
+    "GWD": 0.115044247787611,
+    "MSL": 0.123529411764706,
+    "ESN": 0.121212121212121,
+    "ACB": 0.046875,
+    "ASW": 0.0163934426229508
+   }
+  },
+  {
+   "rsid": "rs2814778",
+   "gene": "ACKR1/FY",
+   "label": "Duffy-null FY*O promoter",
+   "chrom": "1",
+   "pos": 159204893,
+   "consequence": "5_prime_UTR_variant",
+   "allele": "C",
+   "x_linked": false,
+   "selective_agent": "Plasmodium vivax erythrocyte invasion (resistance)",
+   "freq": {
+    "ALL": 0.266373801916933,
+    "AFR": 0.963691376701967,
+    "EUR": 0.00596421471172962,
+    "EAS": 0.0,
+    "SAS": 0.0,
+    "AMR": 0.0778097982708934,
+    "YRI": 0.99537037037037,
+    "LWK": 1.0,
+    "GWD": 1.0,
+    "MSL": 1.0,
+    "ESN": 1.0,
+    "ACB": 0.885416666666667,
+    "ASW": 0.795081967213115
+   }
+  },
+  {
+   "rsid": "rs1050828",
+   "gene": "G6PD",
+   "label": "G6PD A- Val68Met",
+   "chrom": "X",
+   "pos": 154536002,
+   "consequence": "missense_variant",
+   "allele": "T",
+   "x_linked": true,
+   "selective_agent": "Plasmodium falciparum malaria (oxidative-stress resistance)",
+   "freq": {
+    "ALL": 0.0376158940397351,
+    "AFR": 0.134596211365902,
+    "EUR": 0.0,
+    "EAS": 0.0,
+    "SAS": 0.0,
+    "AMR": 0.0133587786259542,
+    "YRI": 0.207317073170732,
+    "LWK": 0.175324675324675,
+    "GWD": 0.0409356725146199,
+    "MSL": 0.0703125,
+    "ESN": 0.158620689655172,
+    "ACB": 0.131034482758621,
+    "ASW": 0.166666666666667
+   }
+  },
+  {
+   "rsid": "rs73885319",
+   "gene": "APOL1",
+   "label": "APOL1 G1 Ser342Gly",
+   "chrom": "22",
+   "pos": 36265860,
+   "consequence": "missense_variant",
+   "allele": "G",
+   "x_linked": false,
+   "selective_agent": "Trypanosoma brucei rhodesiense (trypanosome lysis)",
+   "freq": {
+    "ALL": 0.0696884984025559,
+    "AFR": 0.259455370650529,
+    "EUR": 0.0,
+    "EAS": 0.0,
+    "SAS": 0.0,
+    "AMR": 0.00864553314121038,
+    "YRI": 0.375,
+    "LWK": 0.0555555555555556,
+    "GWD": 0.243362831858407,
+    "MSL": 0.123529411764706,
+    "ESN": 0.494949494949495,
+    "ACB": 0.260416666666667,
+    "ASW": 0.221311475409836
+   }
+  },
+  {
+   "rsid": "rs71785313",
+   "gene": "APOL1",
+   "label": "APOL1 G2 two-codon deletion",
+   "chrom": "22",
+   "pos": 36265996,
+   "consequence": "inframe_deletion",
+   "allele": "ATAA",
+   "x_linked": false,
+   "selective_agent": "Trypanosoma brucei rhodesiense (trypanosome lysis)",
+   "freq": {
+    "ALL": 0.0351437699680511,
+    "AFR": 0.128593040847201,
+    "EUR": 0.0,
+    "EAS": 0.0,
+    "SAS": 0.0,
+    "AMR": 0.00864553314121038,
+    "YRI": 0.0787037037037037,
+    "LWK": 0.0909090909090909,
+    "GWD": 0.194690265486726,
+    "MSL": 0.182352941176471,
+    "ESN": 0.116161616161616,
+    "ACB": 0.130208333333333,
+    "ASW": 0.0983606557377049
+   }
+  },
+  {
+   "rsid": "rs145946881",
+   "gene": "MCM6/LCT",
+   "label": "Lactase persistence -14010 G",
+   "chrom": "2",
+   "pos": 135851176,
+   "consequence": "intron_variant",
+   "allele": "G",
+   "x_linked": false,
+   "selective_agent": "Dairy pastoralism (East African lactase persistence)",
+   "freq": {
+    "ALL": 0.00339456869009585,
+    "AFR": 0.0128593040847201,
+    "EUR": 0.0,
+    "EAS": 0.0,
+    "SAS": 0.0,
+    "AMR": 0.0,
+    "YRI": 0.0,
+    "LWK": 0.0858585858585859,
+    "GWD": 0.0,
+    "MSL": 0.0,
+    "ESN": 0.0,
+    "ACB": 0.0,
+    "ASW": 0.0
+   }
+  }
+ ]
+}
