@@ -81,4 +81,22 @@ G6PD is X-linked, so its denominators are not twice the panel size. The code rec
 
 `panel_frequencies.json` is a frozen snapshot: 78 frequency records, 6 loci, 13 populations, from the Ensembl REST `/variation/human/{rsid}?pops=1` endpoint, 1000GENOMES:phase_3 frequency set, retrieved 2026-12-05. Re-pull any locus with the `fetch` command to confirm.
 
+## Downstream
+
+`make_atlas_layer.py` derives `atlas_genomics.json` from the snapshot and nothing else, so the
+genomics layers in [Ubuntu Atlas](https://claude.ai/artifact/Q15roaja36MZtt9g8vFDi1) — APOL1
+kidney risk, sickle, Duffy-null, G6PD, lactase persistence, and a layer showing which countries
+are in the reference panel at all — trace back to the same 78 frequency records, with no value
+typed twice. The atlas also carries the migration narrative that this analysis deliberately does
+not make: corridors there are schematic and labelled as a different kind of claim from a
+frequency table.
+
+```sh
+python make_atlas_layer.py
+```
+
+Expected two-risk-copy share under Hardy-Weinberg: Nigeria 28.0%, Gambia 19.2%, Sierra Leone
+9.4%, Kenya 2.1%. A thirteen-fold spread in expected high-risk genotype frequency between two
+African countries, which is the clinical consequence of the F_ST result above.
+
 See [VALIDATION.md](VALIDATION.md) for the external checks and what would falsify the result. MIT license, see repository root LICENSE.
