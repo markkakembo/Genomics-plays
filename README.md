@@ -45,6 +45,8 @@ For cloud deployment, see [architecture and deployment notes](docs/ARCHITECTURE.
 
 Small, tested builds, each in its own folder with its own README, tests and sources.
 
+- [epistasis-gap](projects/2026-12-05-epistasis-gap/): how much evidence an alignment really carries that two protein sites are coupled, once shared ancestry is accounted for. Shows that the usual permutation null flags 56–75% of uncoupled pairs at a nominal 5% level, and that eight times the sequences buys almost no power.
+- [TrialGap](projects/2026-12-04-trialgap/): a dependency-free audit of the mismatch between clinical trial enrolment and a chosen disease-burden reference.
 - [Channel Spillover Lab](projects/2026-11-18-channel-spillover-lab/): an educational simulation of channel spillover in multiplexed images.
 - [bb5verify](projects/2026-11-15-bb5verify/): re-runs the BB(5) champion Turing machine with two independent simulators and rebuilds the enumerate-and-decide method at small scale.
 - [collapse-lab](projects/2026-11-15-collapse-lab/): theory-checked toy simulations of model collapse, replace versus accumulate.
