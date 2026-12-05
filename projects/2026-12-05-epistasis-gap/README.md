@@ -1,6 +1,8 @@
 # epistasis-gap | Da Vinci's Poet
 
-A dependency-free Python measurement of how hard it is to prove that two protein sites are coupled, once you account for the fact that the sequences you are counting share ancestors.
+A measurement of how hard it is to prove that two protein sites are coupled, once you account for the fact that the sequences you are counting share ancestors.
+
+Two parts. A dependency-free simulation study (`epistasis_gap.py`), and a check of that study against a real protein family and an experimental crystal structure (`validate_real.py`). **The real-data check contradicts part of the simulation study, and that is reported below rather than buried.**
 
 ## Why now?
 
@@ -57,6 +59,8 @@ All at k=20, 12 sites, mu=0.35, alpha=0.05, 50 null replicates, 14 trials per ce
 
 At a nominal 5% level the permutation null flags 56–75% of uncoupled pairs — a 11- to 15-fold inflation. Adding sequences makes it *worse*, because deeper sampling means more shared ancestry to mistake for signal. The parametric null sits on the nominal rate.
 
+That last sentence is true of simulated data and **false of real alignments**. See the real-data check below.
+
 **2. Power rises with coupling strength and then hits a ceiling**, at 120 sequences on a coalescent tree:
 
 | J | p(compensate) | power |
@@ -88,6 +92,70 @@ Power saturates at 0.929 and does not reach 1 even when the partner site follows
 
 Eight times the sequences bought 0.07 of power. Under a coalescent, new lineages attach to recent common ancestors and carry almost no information that the existing sample does not already hold. The binding constraint on detecting site coupling is the tree's effective sample size, not the row count of the alignment.
 
+## Real-data check: the simulation study does not fully survive
+
+Everything above is data this project generated itself, which is the obvious thing to attack. So the same idea was run against ground truth produced by neither this project nor its author.
+
+**Data.** The 1atzA alignment, 3068 sequences x 75 columns, from the CCMpred example set; and the experimental structure of 1ATZ chain A from the Richardson lab's Top500 curated set. The script verifies from the sequence itself that alignment column *i* corresponds to PDB residue 925+*i*, rather than assuming it. Contacts are Cbeta-Cbeta < 8 A at sequence separation >= 5: 127 of them, with no missing coordinates.
+
+```sh
+curl -O https://raw.githubusercontent.com/soedinglab/CCMpred/master/example/1atzA.aln
+curl -o 1atzAH.pdb https://raw.githubusercontent.com/rlabduke/reference_data/master/Top500/top500H/1atzAH
+pip install numpy
+python validate_real.py --alignment 1atzA.aln --structure 1atzAH.pdb
+```
+
+**Method.** 1000 sequences subsampled at seed 2026, columns above 50% gaps dropped (72 of 75 kept), 2278 pairs scored of which 122 are contacts (5.4% base rate). A neighbour-joining tree is estimated from the alignment, each column gets its own composition and its own substitution rate fitted by maximum likelihood on how agreement decays with distance, and 200 site-independent alignments are simulated on that tree. Four scores are compared on identical data: raw MI, MI+APC, sequence-reweighted MI+APC (the field's standard phylogeny correction, 80% identity, 500.5 effective sequences of 1000), and the parametric-null z-score.
+
+### Result 1: the permutation null is even worse than simulated. Confirmed.
+
+On the 2156 non-contact pairs, at a nominal 5% level:
+
+| null | fraction flagged |
+|---|---|
+| permutation | **0.993** |
+| parametric (this project) | 0.735 |
+
+A permutation test calls essentially every pair in a real alignment significant. The simulation study said 56–75%; reality says 99.3%. This is the project's main claim and it holds, more strongly in the field than on paper.
+
+### Result 2: the parametric null's calibration does not transfer. Not confirmed.
+
+0.735 is a large improvement on 0.993, and it is nowhere near the nominal 0.05 that the same null achieves on simulated data. A null that is exactly right when you generated the data is badly miscalibrated when you did not.
+
+Two causes are separable and one is not. Indels are **not** the explanation: restricting to columns with at most 2% gaps leaves the figure at 0.752. Part of the remainder is genuine — residues that are not in contact are still coupled indirectly, through chains of contacts, which is the entire reason DCA methods were invented to replace MI. The rest is model misspecification: an equal-input substitution model has none of the empirical exchangeability structure of WAG or LG, and the tree is estimated rather than known. **This design cannot separate those two, so no fraction is claimed for either.**
+
+### Result 3: better calibration did not buy better predictions. Falsified.
+
+The hypothesis worth testing was that a correctly calibrated null would rank contacts better. It does not.
+
+| score | P@L/10 | P@L/5 | P@L/2 | AUC |
+|---|---|---|---|---|
+| MI | 0.143 | 0.067 | 0.081 | 0.410 |
+| MI+APC | 0.429 | 0.333 | 0.243 | 0.559 |
+| reweighted+APC | 0.429 | 0.333 | 0.216 | **0.644** |
+| null-z (this project) | 0.143 | 0.133 | 0.108 | 0.552 |
+
+Sequence reweighting — cruder, cheaper, and not a calibrated null at all — wins. The parametric null beats raw MI (0.552 against 0.410) and loses to both corrections that the field already uses. Raw MI is worse than random (AUC 0.410) because contacts sit in the conserved core, where entropy and therefore MI are low.
+
+This holds at every gap threshold tried:
+
+| max gap | columns | pairs | permutation flagged | parametric flagged | MI | MI+APC | reweighted+APC | null-z |
+|---|---|---|---|---|---|---|---|---|
+| 2% | 37 | 544 | 0.985 | 0.752 | 0.449 | 0.490 | **0.630** | 0.495 |
+| 5% | 56 | 1330 | 0.991 | 0.702 | 0.351 | 0.475 | **0.565** | 0.494 |
+| 20% | 67 | 1953 | 0.992 | 0.732 | 0.407 | 0.549 | **0.649** | 0.540 |
+| 50% | 72 | 2278 | 0.993 | 0.735 | 0.410 | 0.559 | **0.644** | 0.552 |
+
+(AUC in the four right-hand columns.)
+
+### What this is worth
+
+Calibration and discrimination are different goals, and this is a clean demonstration that improving the first does not deliver the second. The surviving contribution is the negative one: **do not use a permutation null on an alignment.** It flags 99% of non-contacting pairs, and no amount of multiple-testing correction repairs a null that wrong.
+
+The specific next test, which would separate the two causes left tangled in Result 2: rerun the null under an empirical exchangeability matrix (LG or WAG) with gamma-distributed rates instead of equal-input, and under a maximum-likelihood tree instead of neighbour-joining. If calibration moves substantially, the substitution model is the culprit; if it does not, the residual is genuine indirect coupling and MI is simply the wrong statistic — which is what DCA has assumed since 2011.
+
+**Caveats specific to this check.** One protein family, one structure. 1000 of 3068 sequences. Non-contact is a proxy for uncoupled and a biased one. The comparison is between MI-based scores only; it says nothing about plmDCA, CCMpred or any modern contact predictor, all of which would beat every row in that table. No claim is made about PEINT, which is not an MI method and was not run.
+
 ## Verification
 
 Reference values are analytic rather than copied from any paper's table, so each can be checked on paper:
@@ -100,7 +168,7 @@ Reference values are analytic rather than copied from any paper's table, so each
 - the coupled simulator at J=0 is byte-identical to the independent simulator
 - APC of a matrix with equal entries is exactly 0
 
-**35 tests pass, 0 failures** (`python -m unittest`, 25.8 s).
+**35 tests pass, 0 failures** (`python -m unittest`, 25.1 s). These cover the simulation study. `validate_real.py` is validated differently: it verifies the alignment-to-structure mapping from the sequence and aborts if it does not match, and its result is a measurement against external ground truth rather than an assertion.
 
 ## A note on APC
 
@@ -120,5 +188,12 @@ The coupling model is a caricature. Real contacts tolerate a set of compatible r
 - Jukes T.H. & Cantor C.R. *Evolution of protein molecules.* In Mammalian Protein Metabolism (1969).
 - Miller G.A. *Note on the bias of information estimates.* In Information Theory in Psychology (1955).
 - Dunn S.D., Wuchty S. & Laub M.T. *Mutual information without the influence of phylogeny or entropy dramatically improves residue contact prediction.* Bioinformatics 24:333–340 (2008).
+
+- Top500 curated experimental structures, Richardson laboratory. https://github.com/rlabduke/reference_data
+- Seemann M., Vorberg S., Soeding J. *CCMpred — fast and precise prediction of protein residue-residue contacts from correlated mutations.* Bioinformatics 30:3128–3130 (2014). Source of the 1atzA example alignment.
+
+## Requirements
+
+`epistasis_gap.py` and its tests need only the Python 3.10+ standard library. `validate_real.py` additionally needs numpy and the two data files above.
 
 MIT license, see repository root LICENSE.
