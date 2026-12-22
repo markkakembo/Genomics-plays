@@ -1,0 +1,67 @@
+{
+ "title": "Beta-globin (HBB) variant reports",
+ "reference": "ATGGTGCATCTGACTCCTGAGGAGAAGTCTGCCGTTACTGCCCTGTGGGGCAAGGTGAACGTGGATGAAGTTGGTGGTGAGGCCCTGGGCAGGCTGCTGGTGGTCTACCCTTGGACCCAGAGGTTCTTTGAGTCCTTTGGGGATCTGTCCACTCCTGATGCTGTTATGGGCAACCCTAAGGTGAAGGCTCATGGCAAGAAAGTGCTCGGTGCCTTTAGTGATGGCCTGGCTCACCTGGACAACCTCAAGGGCACCTTTGCCACACTGAGTGAGCTGCACTGTGACAAGCTGCACGTGGATCCTGAGAACTTCAGGCTCCTGGGCAACGTGCTGGTCTGTGTGCTGGCCCATCACTTTGGCAAAGAATTCACCCCACCAGTGCAGGCTGCCTATCAGAAAGTGGTGGCTGGTGTGGCTAATGCCCTGGCCCACAAGTATCACTAA",
+ "reference_source": "HBB coding sequence, entered from memory; confirm against NM_000518.5 before real use",
+ "reports": [
+  {
+   "dna": "c.20A>T",
+   "protein": "p.Glu7Val"
+  },
+  {
+   "dna": "c.20A>T",
+   "protein": "p.Glu6Val"
+  },
+  {
+   "dna": "c.19G>A",
+   "protein": "p.Glu7Lys"
+  },
+  {
+   "dna": "c.79G>A",
+   "protein": "p.Glu27Lys"
+  },
+  {
+   "dna": "c.118C>T",
+   "protein": "p.Gln40Ter"
+  },
+  {
+   "dna": "c.20del",
+   "protein": "p.Glu7GlyfsTer13"
+  },
+  {
+   "dna": "c.27dup",
+   "protein": "p.Ser10ValfsTer14"
+  },
+  {
+   "dna": "c.126_129del",
+   "protein": "p.Phe42LeufsTer19"
+  },
+  {
+   "dna": "c.126_129del",
+   "protein": "p.Phe42LeufsTer18"
+  },
+  {
+   "dna": "c.20C>T",
+   "protein": "p.Ala7Val"
+  },
+  {
+   "dna": "c.92+1G>A",
+   "protein": "p.Arg31Ser"
+  },
+  {
+   "protein": "p.Glu7Val"
+  },
+  {
+   "protein": "p.His3Gln"
+  },
+  {
+   "protein": "p.Glu7Trp"
+  }
+ ],
+ "alignments": [
+  {
+   "name": "HBB codons 1-12, normal vs. c.20del",
+   "a": "ATGGTGCATCTGACTCCTGAGGAGAAGTCTGCCGTT",
+   "b": "ATGGTGCATCTGACTCCTGGGAGAAGTCTGCCGTTA"
+  }
+ ]
+}
