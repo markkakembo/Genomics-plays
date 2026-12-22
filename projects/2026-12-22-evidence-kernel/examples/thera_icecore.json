@@ -1,0 +1,109 @@
+{
+ "title": "Thera eruption: 2023 radiocarbon range, ice-core candidates, and two views of the New Kingdom",
+ "events": [
+  "eruption",
+  "New Kingdom begins"
+ ],
+ "premises": [
+  {
+   "id": "Therasia2023",
+   "type": "range",
+   "event": "eruption",
+   "earliest": "1610 BCE",
+   "latest": "1510 BCE",
+   "source": "Pearson et al. 2023, doi:10.1038/s41598-023-33696-w (95.4 % range, no offset)"
+  },
+  {
+   "id": "NewKingdomFirst",
+   "type": "before",
+   "first": "New Kingdom begins",
+   "second": "eruption",
+   "source": "archaeological argument reported in Pearson et al. 2023, doi:10.1038/s41598-023-33696-w"
+  },
+  {
+   "id": "NewKingdomDate",
+   "type": "either",
+   "source": "both views reported in Pearson et al. 2023, doi:10.1038/s41598-023-33696-w",
+   "options": [
+    {
+     "text": "high: c. 1560 BCE or up to a decade earlier",
+     "type": "range",
+     "event": "New Kingdom begins",
+     "earliest": "1570 BCE",
+     "latest": "1560 BCE"
+    },
+    {
+     "text": "conventional: after 1540 BCE",
+     "type": "range",
+     "event": "New Kingdom begins",
+     "earliest": "1539 BCE"
+    }
+   ]
+  },
+  {
+   "id": "IceCore",
+   "type": "either",
+   "source": "dated sulfate layers listed in Pearson et al. 2023, doi:10.1038/s41598-023-33696-w; that the eruption is one of them is itself an assumption",
+   "options": [
+    {
+     "text": "1611 BCE",
+     "type": "range",
+     "event": "eruption",
+     "earliest": "1611 BCE",
+     "latest": "1611 BCE"
+    },
+    {
+     "text": "1586 BCE (considered less likely)",
+     "type": "range",
+     "event": "eruption",
+     "earliest": "1586 BCE",
+     "latest": "1586 BCE"
+    },
+    {
+     "text": "1562-1555 BCE",
+     "type": "range",
+     "event": "eruption",
+     "earliest": "1562 BCE",
+     "latest": "1555 BCE"
+    },
+    {
+     "text": "1550 BCE (Antarctica, considered less likely)",
+     "type": "range",
+     "event": "eruption",
+     "earliest": "1550 BCE",
+     "latest": "1550 BCE"
+    },
+    {
+     "text": "c. 1538 BCE, or shifted into the 1540s as the source allows",
+     "type": "range",
+     "event": "eruption",
+     "earliest": "1549 BCE",
+     "latest": "1538 BCE"
+    }
+   ]
+  }
+ ],
+ "claims": [
+  {
+   "id": "after1562",
+   "text": "The eruption was 1562 BCE or later",
+   "type": "range",
+   "event": "eruption",
+   "earliest": "1562 BCE"
+  },
+  {
+   "id": "after1549",
+   "text": "The eruption was 1549 BCE or later",
+   "type": "range",
+   "event": "eruption",
+   "earliest": "1549 BCE"
+  },
+  {
+   "id": "before1538",
+   "text": "The eruption was 1538 BCE or earlier",
+   "type": "range",
+   "event": "eruption",
+   "latest": "1538 BCE"
+  }
+ ]
+}

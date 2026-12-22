@@ -14,5 +14,5 @@ n=$(LEAN_PATH="$OUT" "$LEAN" NegativeControls.lean 2>&1 | grep -c 'NegativeContr
 echo "PASS: $want theorems, standard axioms only, 3 of 3 false claims rejected"
 export LEAN
 python3 selftest.py
-for c in thera thera_2006 kings kings_reread; do python3 ek.py dating examples/$c.json | tail -1 | sed "s/^/$c: /"; done
-python3 ek.py dna examples/hbb.json | tail -1 | sed "s/^/hbb: /"
+printf '%s\n' "dating thera" "dating thera_2006" "dating thera_icecore" "dating kings" "dating kings_reread" "dating kings_readings" "dna hbb" |
+  xargs -P 4 -L 1 bash -c 'set -eo pipefail; r=$(python3 ek.py "$0" "examples/$1.json") || { echo "FAIL: $1"; exit 1; }; echo "$1: $(tail -n 1 <<<"$r")"'

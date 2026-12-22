@@ -70,8 +70,9 @@ LEAN=/path/to/lean python3 ek.py dating examples/thera.json
 LEAN=/path/to/lean python3 ek.py dna examples/hbb.json --keep out   # also writes out/Case.lean
 ```
 
-**Dating** (`examples/thera*.json`, `kings*.json`). Premises are date ranges, "A before B", or "n years
-between A and B". Output: a verdict per claim, the premises it rests on, and which single premises would undo
+**Dating** (`examples/thera*.json`, `kings*.json`). Premises are date ranges, "A before B", "n years
+between A and B", or `either`: a list of options of which at least one holds. For each `either`, it reports which
+options the other premises rule out. Output: a verdict per claim, the premises it rests on, and which single premises would undo
 it. If the premises clash, it names the contradictions and proves the smallest number that must be given up.
 
 **DNA** (`examples/hbb.json`). Checks a coding change (`c.`) against its stated protein change (`p.`), lists
@@ -89,8 +90,23 @@ Two things about the model matter here:
 - "No overlapping reigns" is our assumption, not the text's. It is built into every premise that gives a
   reign length. The conflict between 2 Kgs 1:17 and 8:16 does not depend on it.
 - 2 Kgs 8:16 says Jehoram of Judah began to reign "Jehoshaphat being then king of Judah", which itself
-  describes an overlap. The model leaves that clause out. `kings_reread.json` still ends Jehoshaphat's reign
-  where Jehoram's sole reign begins, so it does not honour the clause, and the 91-95 year span depends on that model.
+  describes an overlap. `kings.json` and `kings_reread.json` leave that clause out, and the 91-95 year span
+  depends on that.
+
+`kings_readings.json` honours the clause and gives the checker a choice of readings instead of picking for it:
+- 1 Kgs 16:23: counting Omri's 12 years from Asa's year 31 is ruled out. Counting from Zimri's fall survives.
+- 2 Kgs 1:17: counting "year 2 of Jehoram" from the beginning in 8:16 is ruled out. An earlier co-regency survives.
+- 2 Kgs 8:17: both starting points for Jehoram's 8 years survive, so the figures do not decide it.
+- The span becomes 90-95 years.
+
+Only the listed readings are compared. An option that survives is possible, not established, and one that nobody
+listed is not considered.
+
+### Worked result: Thera and the ice cores
+`thera_icecore.json` assumes the eruption is one of the dated sulfate layers in its source, and leaves the start
+of the New Kingdom open between the high and conventional views. The 1611 and 1586 BCE layers are ruled out, by
+the archaeological premise. The 1562-1555, 1550 and c. 1538 layers all survive, so this evidence does not decide
+between them. "By" names one sufficient set of premises; there may be others.
 
 ### Trusted, and not proved
 - The translation from JSON to Lean (dates, HGVS notation). Read `Case.lean` if a verdict matters.
@@ -102,8 +118,8 @@ Two things about the model matter here:
   traditions, such as the Greek, were not compared and may give different figures.
 
 ### Not supported
-- Dating: "either/or" premises (such as a list of candidate ice-core layers), probabilities, and durations
-  finer than a year. Ranges are hard limits.
+- Dating: probabilities, and durations finer than a year. Ranges are hard limits. Options cannot be nested, and
+  a case that needs more than 4,000 combinations is refused.
 - DNA: introns, UTRs, start or stop loss, in-frame insertions and deletions at protein level, and frames
   with no stop inside the sequence. These print NOT JUDGED. This is not a clinical tool.
 
@@ -152,7 +168,7 @@ or do not list them.
    *Stop if* two experts given the same sources write models with different verdicts more than about
    one time in three. That would mean the difficulty is in the modelling, and Lean adds false confidence.
 2. **Certificate checkers.** Proved correct once, so new cases need data, not proofs. Built: difference
-   constraints and edit distance. Still to do: tree compatibility and either/or premises.
+   constraints with either/or premises, and edit distance. Still to do: tree compatibility.
 3. **Ledger format.** JSON premises with quote, DOI, file hash and failure weight, compiled to Lean
    hypotheses, so a premise cannot be used without being listed.
 4. **Desk proposal.** A fourth contract, "verdict relative to a ledger", with its ceiling stated: it

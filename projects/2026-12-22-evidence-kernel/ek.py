@@ -97,98 +97,149 @@ def cycle(n, K):
     found = [p for v in range(n) if (p := fewest(n, K, v, v, -1))]
     return min(found, key=len) if found else None
 
-def verdict(n, K, claim):
-    a, b, c = claim
-    w = solve(n, K)
-    if w is None: return "conflict", cycle(n, K)
-    yes, no = solve(n, K + [(a, b, c)]), solve(n, K + [(b, a, -c - 1)])
-    if yes and no: return "underdetermined", (yes, no)
-    if yes: return "forced", (w, fewest(n, K, a, b, c))
-    return "refuted", (w, fewest(n, K, b, a, -c - 1))
+# A ledger is (facts, choices): facts [(a, b, c, src)], choices [(src, [option, ...])],
+# where an option is again a list of facts. A tree certificate mirrors Lean's `Cert`.
+LIMIT = 4000
+def bare(F): return [k[:3] for k in F]
 
-def thm(name, Kname, claim, v, cert):
-    a, b, c = claim; C = f"(Claim {a} {b} ({c}))"
-    if v == "conflict": return f"theorem {name} : Conflict (Allowed {Kname}) :=\n  conflict {lst(cert)} (by decide +kernel)"
-    if v == "underdetermined":
-        return (f"theorem {name} : Underdetermined (Allowed {Kname}) {C} :=\n  underdetermined {lst(cert[0])} {lst(cert[1])}"
-                " (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)")
-    return (f"theorem {name} : {v.capitalize()} (Allowed {Kname}) {C} :=\n  {v} {lst(cert[0])} {lst(cert[1])}"
-            " (by decide +kernel) (by decide +kernel)")
+def fit(n, F, C, extra=()):
+    """A world satisfying the facts and one option of every choice, or None."""
+    w = solve(n, bare(F) + list(extra))
+    if w is None or not C: return w
+    for o in C[0][1]:
+        w = fit(n, F + o, C[1:], extra)
+        if w: return w
+    return None
+
+def prove(n, F, C, goal):
+    """(certificate, premises used) for the goal (a, b, c), or for a contradiction if goal is None."""
+    count = [0]
+    def go(F, C):
+        count[0] += 1
+        if count[0] > LIMIT: raise Bad("too many either/or combinations to certify; split the case")
+        B = bare(F)
+        if solve(n, B) is None:
+            p = cycle(n, B); return f".cycle {lst(p)}", {F[i][3] for i in p}
+        if goal and (p := fewest(n, B, *goal)): return f".path {lst(p)}", {F[i][3] for i in p}
+        if not C: raise Bad("internal error: nothing to certify")
+        parts = [go(F + o, C[1:]) for o in C[0][1]]
+        return ".split [" + ", ".join(p[0] for p in parts) + "]", {C[0][0]}.union(*(p[1] for p in parts))
+    return go(F, C)
+
+def only(F, C, S): return [k for k in F if k[3] in S], [c for c in C if c[0] in S]
+def without(F, C, V): return [k for k in F if k[3] not in V], [c for c in C if c[0] not in V]
+
+def core(n, F, C, neg=()):
+    """A smallest-by-deletion set of premises that already rules out `neg` (or is contradictory)."""
+    S = sorted({k[3] for k in F} | {c[0] for c in C})
+    for s in list(S):
+        T = [x for x in S if x != s]
+        if fit(n, *only(F, C, T), neg) is None: S = T
+    return S
+
+def negate(q): a, b, c = q; return b, a, -c - 1
+
+def verdict(n, F, C, q):
+    w = fit(n, F, C)
+    if w is None: return "conflict", prove(n, F, C, None)[0]
+    yes, no = fit(n, F, C, [q]), fit(n, F, C, [negate(q)])
+    if yes and no: return "underdetermined", (yes, no)
+    return ("forced", (w, prove(n, F, C, q)[0])) if yes else ("refuted", (w, prove(n, F, C, negate(q))[0]))
+
+D = "(by decide +kernel)"
+def thm(name, L, q, v, cert):
+    a, b, c = q; C = f"(Claim {a} {b} ({c}))"
+    if v == "conflict": return f"theorem {name} : Conflict ({L}).Allows :=\n  conflict ({cert}) {D}"
+    if v == "underdetermined": return f"theorem {name} : Underdetermined ({L}).Allows {C} :=\n  underdetermined {lst(cert[0])} {lst(cert[1])} {D} {D} {D} {D}"
+    return f"theorem {name} : {v.capitalize()} ({L}).Allows {C} :=\n  {v} {lst(cert[0])} ({cert[1]}) {D} {D}"
+
+def lean_facts(F): return "[" + ", ".join(f"⟨{a}, {b}, {c}, {s}⟩" for a, b, c, s in F) + "]"
+def lean_ledger(F, C):
+    return f"⟨{lean_facts(F)},\n  [" + ", ".join(f"⟨{s}, [{', '.join(lean_facts(o) for o in os_)}]⟩" for s, os_ in C) + "]⟩"
+
+def read_ledger(P, ev):
+    if len({p["id"] for p in P}) != len(P): raise Bad("duplicate premise id")
+    F, C = [], []
+    for s, p in enumerate(P):
+        if not p.get("source"): raise Bad(f"{p['id']}: every premise needs a source")
+        if p.get("type") != "either": F += [(*k, s) for k in constraints(p, ev)]; continue
+        opts = p.get("options")
+        if not isinstance(opts, list) or len(opts) < 2: raise Bad(f"{p['id']}: 'either' needs at least two options")
+        out = []
+        for o in opts:
+            if not o.get("text"): raise Bad(f"{p['id']}: every option needs a text")
+            parts = o.get("all", [o])
+            if not parts or any(x.get("type") == "either" for x in parts): raise Bad(f"{p['id']}: an option must be plain constraints")
+            out.append([(*k, s) for x in parts for k in constraints({**x, "id": p["id"]}, ev)])
+        C.append((s, out))
+    return F, C
 
 def dating(case, keep):
     ev = {e: i + 1 for i, e in enumerate(case["events"])}
     if len(ev) != len(case["events"]): raise Bad("duplicate event")
     n, P = len(ev) + 1, case["premises"]
-    if len({p["id"] for p in P}) != len(P): raise Bad("duplicate premise id")
-    for p in P:
-        if not p.get("source"): raise Bad(f"{p['id']}: every premise needs a source")
-    K = [(a, b, c, s) for s, p in enumerate(P) for a, b, c in constraints(p, ev)]
-    raw = [k[:3] for k in K]
+    F, C = read_ledger(P, ev); dated = any(0 in k[:2] for o in [F] + [o for c in C for o in c[1]] for k in o)
+    ids = lambda S: ", ".join(P[s]["id"] for s in S)
     L = ["import Dating", "open EvidenceKernel EvidenceKernel.Dating",
          f"/-! {comment(case['title'])}\nEvents (years, 1 BCE = 0): 0 = calendar origin; " +
-         "; ".join(f"{i} = {comment(e)}" for e, i in ev.items()) + " -/", "def K : List Con := ["]
-    for i, (a, b, c, s) in enumerate(K):
-        L.append(f"  ⟨{a}, {b}, {c}, {s}⟩{',' if i + 1 < len(K) else ''}  -- {comment(P[s]['id'] + ': ' + P[s]['source'])}")
-    L.append("]")
+         "; ".join(f"{i} = {comment(e)}" for e, i in ev.items()) + "\nPremises: " +
+         "; ".join(f"{s} = {comment(p['id'] + ' (' + p['source'] + ')')}" for s, p in enumerate(P)) + " -/",
+         f"def L : Ledger := {lean_ledger(F, C)}"]
     thms, rep = [], [case["title"]]
-    names = lambda ix: ", ".join(dict.fromkeys(P[K[i][3]]["id"] for i in ix))
-    def claims_section(Kidx, Kname, tag):
-        """verdict of each claim over the constraints Kidx, plus which premises it needs"""
-        sub = [raw[i] for i in Kidx]
+    def add(name, text): L.append(text); thms.append(name)
+    w = fit(n, F, C)
+    if w is not None:
+        rep.append("Premises are consistent.")
+        for s, opts in C:
+            rep.append(f"  {P[s]['id']}, which options survive the other premises:")
+            for j, o in enumerate(opts):
+                G, nm, text = F + o, f"option_{s}_{j}", P[s]["options"][j]["text"]
+                v = fit(n, G, C); LL = f"L.taking {lean_facts(o)}"
+                if v: add(nm, f"theorem {nm} : ∃ t, ({LL}).Allows t := consistent {lst(v)} {D}"); rep.append(f"    possible   {text}")
+                else:
+                    add(nm, f"theorem {nm} : Conflict ({LL}).Allows := conflict ({prove(n, G, C, None)[0]}) {D}")
+                    # which other premises rule it out: keep this option as fact, minimise the rest
+                    F2 = [k for k in F] + [(*k[:3], -1) for k in o]; C2 = [c for c in C if c[0] != s]
+                    S = [x for x in sorted({k[3] for k in F2} | {c[0] for c in C2}) if x != -1]
+                    for x in list(S):
+                        T = [y for y in S if y != x]
+                        if fit(n, *only(F2, C2, T + [-1])) is None: S = T
+                    rep.append(f"    RULED OUT  {text}\n{'':15}by: {ids(S)}")
         for q in case.get("claims", []):
             cs = constraints(q, ev)
             if len(cs) != 1: raise Bad(f"claim {q['id']}: must be a single inequality; split it")
-            v, cert = verdict(n, sub, cs[0]); nm = f"{tag}{ident(q['id'])}"
-            L.append(thm(nm, Kname, cs[0], v, cert)); thms.append(nm)
-            line = f"  {v.upper():16}{q['text']}"
-            if v in ("forced", "refuted"):
-                line += f"\n{'':18}rests on: {', '.join(dict.fromkeys(P[K[Kidx[i]][3]]['id'] for i in cert[1]))}"
-                need = []
-                for s in dict.fromkeys(K[Kidx[i]][3] for i in cert[1]):
-                    keepi = [i for i in Kidx if K[i][3] != s]
-                    v2, c2 = verdict(n, [raw[i] for i in keepi], cs[0])
-                    if v2 != v:
-                        nm2 = f"{nm}_without_{s}"; need.append(P[s]["id"])
-                        L.append(thm(nm2, f"(without {Kname} [{s}])", cs[0], v2, c2)); thms.append(nm2)
-                line += f"\n{'':18}lost if you drop any one of: {', '.join(need) or 'none, it survives losing any single premise'}"
-            elif v == "underdetermined":
+            v, cert = verdict(n, F, C, cs[0]); nm = f"claim_{ident(q['id'])}"
+            add(nm, thm(nm, "L", cs[0], v, cert)); line = f"  {v.upper():16}{q['text']}"
+            if v == "underdetermined":
                 a, b, _ = cs[0]
-                line += "\n" + " " * 18 + "both fit: " + " | ".join(
-                    ", ".join(f"{e} {show(w[i])}" if any(0 in k[:2] for k in raw) else f"{e} at year {w[i]}"
-                              for e, i in ev.items() if i in (a, b)) for w in cert)
+                line += f"\n{'':18}both fit: " + " | ".join(", ".join(f"{e} {show(x[i])}" if dated else f"{e} at year {x[i]}" for e, i in ev.items() if i in (a, b)) for x in cert)
+            else:
+                S = core(n, F, C, [negate(cs[0]) if v == "forced" else cs[0]]); need = []
+                line += f"\n{'':18}rests on: {ids(S)}"
+                for s in S:
+                    v2, c2 = verdict(n, *without(F, C, [s]), cs[0])
+                    if v2 != v: need.append(s); add(f"{nm}_without_{s}", thm(f"{nm}_without_{s}", f"L.without [{s}]", cs[0], v2, c2))
+                line += f"\n{'':18}lost if you drop any one of: {ids(need) or 'none, it survives losing any single premise'}"
             rep.append(line)
-    if solve(n, raw) is not None:
-        rep.append("Premises are consistent."); claims_section(list(range(len(K))), "K", "claim_")
     else:
-        # implicit hitting set: collect conflicts until dropping few premises repairs everything
-        cyc = []
+        # collect contradictory sets until dropping few premises repairs everything
+        sets = []
         while True:
-            sets = [{K[i][3] for i in c} for c in cyc]; univ = sorted(set().union(*sets)) if sets else []
+            univ = sorted(set().union(*map(set, sets))) if sets else []
             for size in range(len(univ) + 1):
-                hits = [V for V in itertools.combinations(univ, size) if all(s & set(V) for s in sets)]
+                hits = [V for V in itertools.combinations(univ, size) if all(set(S) & set(V) for S in sets)]
                 if hits: break
-            bad = None
-            repairs = []
-            for V in hits:
-                left = [i for i in range(len(K)) if K[i][3] not in V]
-                if solve(n, [raw[i] for i in left]) is None:
-                    bad = [left[i] for i in cycle(n, [raw[i] for i in left])]; break
-                repairs.append(V)
+            bad = next((V for V in hits if fit(n, *without(F, C, V)) is None), None)
             if bad is None: break
-            cyc.append(bad)
-        k = len(repairs[0])
-        rep.append("Premises CONFLICT. Contradictions found:")
-        for j, c in enumerate(cyc):
-            L.append(f"/-- {comment(names(c))} -/\ntheorem conflict_{j} : ¬ ∃ t, ∀ k ∈ pick K {lst(c)}, k.Holds t :=\n"
-                     f"  fun ⟨t, h⟩ => okCycle_sound (by decide +kernel) t h"); thms.append(f"conflict_{j}")
-            rep.append(f"  - {names(c)}")
-        L.append(f"theorem at_least : ∀ V : List Nat, V.length ≤ {k - 1} → Conflict (Allowed (without K V)) :=\n"
-                 f"  must_drop {k - 1} [{', '.join(lst(c) for c in cyc)}] (by decide +kernel) (by decide +kernel)"); thms.append("at_least")
+            sets.append(core(n, *without(F, C, bad)))
+        k = len(hits[0]); rep.append("Premises CONFLICT. Contradictions found:"); proofs = []
+        for j, S in enumerate(sets):
+            x = prove(n, *only(F, C, S), None)[0]; proofs.append(f"({lst(S)}, {x})")
+            add(f"conflict_{j}", f"theorem conflict_{j} : Conflict (L.only {lst(S)}).Allows := conflict ({x}) {D}"); rep.append(f"  - {ids(S)}")
+        add("at_least", f"theorem at_least : ∀ V : List Nat, V.length ≤ {k - 1} → Conflict (L.without V).Allows :=\n  must_drop {k - 1} [{', '.join(proofs)}] {D} {D}")
         rep.append(f"At least {k} premise(s) must be given up or re-read. Smallest choices that work:")
-        for j, V in enumerate(repairs):
-            w = solve(n, [raw[i] for i in range(len(K)) if K[i][3] not in V])
-            L.append(f"theorem repair_{j} : ∃ t, Allowed (without K {lst(V)}) t :=\n  enough {lst(V)} {lst(w)} (by decide +kernel)")
-            thms.append(f"repair_{j}"); rep.append("  - " + " + ".join(P[s]["id"] for s in V))
+        for j, V in enumerate(hits):
+            add(f"repair_{j}", f"theorem repair_{j} : ∃ t, (L.without {lst(V)}).Allows t := consistent {lst(fit(n, *without(F, C, V)))} {D}"); rep.append("  - " + " + ".join(P[s]["id"] for s in V))
         if case.get("claims"): rep.append("Claims are not judged while the premises conflict (anything would follow).")
     run_lean("dating", "\n".join(L), thms, keep)
     rep.append(f"Lean accepted all {len(thms)} theorems.")

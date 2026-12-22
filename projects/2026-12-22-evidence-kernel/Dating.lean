@@ -2,7 +2,7 @@ import EvidenceKernel
 /-!
 Dating checker. Premises are difference constraints between event times:
 `t a - t b ≤ c`. This covers date ranges, stratigraphy ("A before B"), reign lengths
-and synchronisms. A search program (untrusted) finds certificates; the theorems here
+and synchronisms, plus either/or premises that offer several such options. A search program (untrusted) finds certificates; the theorems here
 say what an accepted certificate proves. Core Lean only.
 -/
 namespace EvidenceKernel.Dating
@@ -103,28 +103,116 @@ theorem okCycle_sound {K is} (h : okCycle K is = true) (t : Times) :
     omega
   · simp at h
 
+/-! ### Ledgers with either/or premises -/
+
+/-- An either/or premise: at least one option holds. Each option is a list of constraints. -/
+structure Choice where
+  src : Nat
+  options : List (List Con)
+deriving Repr
+
+structure Ledger where
+  facts : List Con
+  choices : List Choice
+deriving Repr
+
+def OneOf (cs : List Choice) (t : Times) : Prop := ∀ c ∈ cs, ∃ o ∈ c.options, Allowed o t
+def Ledger.Allows (L : Ledger) (t : Times) : Prop := Allowed L.facts t ∧ OneOf L.choices t
+
+def okFit (L : Ledger) (w : List Int) : Bool :=
+  okWorld L.facts w && L.choices.all fun c => c.options.any fun o => okWorld o w
+theorem okFit_sound {L w} (h : okFit L w = true) : L.Allows (world w) := by
+  simp only [okFit, Bool.and_eq_true, List.all_eq_true, List.any_eq_true] at h
+  exact ⟨okWorld_sound h.1, fun c hc => let ⟨o, ho, hw⟩ := h.2 c hc; ⟨o, ho, okWorld_sound hw⟩⟩
+
+/-- A certificate: close the case at once, or split on the next either/or premise and
+give one certificate per option. Positions count the facts, then the options taken. -/
+inductive Cert
+  | cycle (is : List Nat)
+  | path (is : List Nat)
+  | split (cases : List Cert)
+
+/-- What is to be shown: `some (a, b, c)` is `t a - t b ≤ c`; `none` is a contradiction. -/
+def Goal : Option (Nat × Nat × Int) → Times → Prop
+  | some (a, b, c), t => t a - t b ≤ c
+  | none, _ => False
+
+def check (goal : Option (Nat × Nat × Int)) : List Choice → List Con → Cert → Bool
+  | _, K, .cycle is => okCycle K is
+  | _, K, .path is => match goal with
+    | some (a, b, c) => okPath K is a b c
+    | none => false
+  | [], _, .split _ => false
+  | c :: cs, K, .split l =>
+    c.options.length == l.length && (c.options.zip l).all fun p => check goal cs (K ++ p.1) p.2
+
+/-- An accepted certificate has dealt with every option of every premise it splits on. -/
+theorem check_sound {goal} {t : Times} : ∀ (cs : List Choice) (K : List Con) (x : Cert),
+    check goal cs K x = true → Allowed K t → OneOf cs t → Goal goal t := by
+  have cyc : ∀ K is, okCycle K is = true → Allowed K t → Goal goal t := fun K is h ht =>
+    (okCycle_sound h t fun k hk => ht k (pick_mem hk)).elim
+  have pth : ∀ K is, (match goal with
+      | some (a, b, c) => okPath K is a b c
+      | none => false) = true → Allowed K t → Goal goal t := by
+    intro K is h ht
+    split at h
+    · exact okPath_sound h ht
+    · simp at h
+  intro cs
+  induction cs with
+  | nil =>
+    intro K x h ht _
+    cases x with
+    | cycle is => exact cyc K is (by simpa [check] using h) ht
+    | path is => exact pth K is (by simpa only [check] using h) ht
+    | split l => simp [check] at h
+  | cons c cs ih =>
+    intro K x h ht hc
+    cases x with
+    | cycle is => exact cyc K is (by simpa [check] using h) ht
+    | path is => exact pth K is (by simpa only [check] using h) ht
+    | split l =>
+      simp only [check, Bool.and_eq_true, beq_iff_eq, List.all_eq_true] at h
+      obtain ⟨o, ho, hot⟩ := hc c (by simp)
+      obtain ⟨n, hn, rfl⟩ := List.getElem_of_mem ho
+      have hl : n < l.length := h.1 ▸ hn
+      have hz : (c.options[n], l[n]) ∈ c.options.zip l := by
+        have : (c.options.zip l)[n]'(by rw [List.length_zip]; omega) = (c.options[n], l[n]) := by simp
+        rw [← this]; exact List.getElem_mem _
+      refine ih _ _ (h.2 _ hz) ?_ (fun d hd => hc d (by simp [hd]))
+      intro k hk
+      rcases List.mem_append.mp hk with hk | hk
+      · exact ht k hk
+      · exact hot k hk
+
 /-! ### The four verdicts. A claim is `t a - t b ≤ c`. -/
 def Claim (a b : Nat) (c : Int) (t : Times) : Prop := t a - t b ≤ c
 
-theorem conflict {K} (is : List Nat) (h : okCycle K is = true) : Conflict (Allowed K) :=
-  fun ⟨t, ht⟩ => okCycle_sound h t fun k hk => ht k (pick_mem hk)
+theorem conflict {L : Ledger} (x : Cert) (h : check none L.choices L.facts x = true) :
+    Conflict L.Allows := fun ⟨_, ht⟩ => check_sound _ _ _ h ht.1 ht.2
 
-theorem forced {K a b c} (w : List Int) (is : List Nat)
-    (hw : okWorld K w = true) (h : okPath K is a b c = true) :
-    Forced (Allowed K) (Claim a b c) :=
-  ⟨⟨_, okWorld_sound hw⟩, fun _ ht => okPath_sound h ht⟩
+theorem forced {L : Ledger} {a b c} (w : List Int) (x : Cert) (hw : okFit L w = true)
+    (h : check (some (a, b, c)) L.choices L.facts x = true) : Forced L.Allows (Claim a b c) :=
+  ⟨⟨_, okFit_sound hw⟩, fun _ ht => check_sound _ _ _ h ht.1 ht.2⟩
 
-theorem refuted {K a b c} (w : List Int) (is : List Nat)
-    (hw : okWorld K w = true) (h : okPath K is b a (-c - 1) = true) :
-    Refuted (Allowed K) (Claim a b c) :=
-  ⟨⟨_, okWorld_sound hw⟩, fun t ht hc => by
-    have := okPath_sound h ht; simp only [Claim] at hc; omega⟩
+theorem refuted {L : Ledger} {a b c} (w : List Int) (x : Cert) (hw : okFit L w = true)
+    (h : check (some (b, a, -c - 1)) L.choices L.facts x = true) :
+    Refuted L.Allows (Claim a b c) :=
+  ⟨⟨_, okFit_sound hw⟩, fun t ht hc => by
+    have : t b - t a ≤ -c - 1 := check_sound _ _ _ h ht.1 ht.2
+    simp only [Claim] at hc; omega⟩
 
-theorem underdetermined {K a b c} (w v : List Int)
-    (hw : okWorld K w = true) (hv : okWorld K v = true)
+theorem underdetermined {L : Ledger} {a b c} (w v : List Int)
+    (hw : okFit L w = true) (hv : okFit L v = true)
     (h1 : world w a - world w b ≤ c) (h2 : ¬ world v a - world v b ≤ c) :
-    Underdetermined (Allowed K) (Claim a b c) :=
-  ⟨⟨_, okWorld_sound hw, h1⟩, ⟨_, okWorld_sound hv, h2⟩⟩
+    Underdetermined L.Allows (Claim a b c) :=
+  ⟨⟨_, okFit_sound hw, h1⟩, ⟨_, okFit_sound hv, h2⟩⟩
+
+theorem consistent {L : Ledger} (w : List Int) (h : okFit L w = true) : ∃ t, L.Allows t :=
+  ⟨_, okFit_sound h⟩
+
+/-- The ledger with one option taken as fact. Used to ask which options are still possible. -/
+def Ledger.taking (L : Ledger) (o : List Con) : Ledger := ⟨L.facts ++ o, L.choices⟩
 
 /-! ### Fewest premises that must be given up -/
 
@@ -162,29 +250,36 @@ theorem hittable_complete : ∀ (n : Nat) (cs : List (List Nat)) (V : List Nat),
         rintro rfl
         simp [hr] at hd2
 
-/-- Premises left after giving up those numbered in `V`. -/
-def without (K : List Con) (V : List Nat) : List Con := K.filter fun k => !V.contains k.src
+/-- Only the premises numbered in `S`. -/
+def Ledger.only (L : Ledger) (S : List Nat) : Ledger :=
+  ⟨L.facts.filter fun k => S.contains k.src, L.choices.filter fun c => S.contains c.src⟩
+/-- Premises left after giving up those numbered in `V`. An either/or premise goes as a whole. -/
+def Ledger.without (L : Ledger) (V : List Nat) : Ledger :=
+  ⟨L.facts.filter fun k => !V.contains k.src, L.choices.filter fun c => !V.contains c.src⟩
 
-/-- **At least `n+1` premises must go**: no choice of `n` or fewer restores consistency. -/
-theorem must_drop {K : List Con} (n : Nat) (cycles : List (List Nat))
-    (hc : cycles.all (okCycle K) = true)
-    (hh : hittable n (cycles.map fun is => (pick K is).map Con.src) = false) :
-    ∀ V : List Nat, V.length ≤ n → Conflict (Allowed (without K V)) := by
-  rintro V hV ⟨t, ht⟩
-  have : hittable n (cycles.map fun is => (pick K is).map Con.src) = true := by
+/-- **At least `n+1` premises must go**: no choice of `n` or fewer restores consistency.
+Each listed set of premises is certified contradictory by itself. -/
+theorem must_drop {L : Ledger} (n : Nat) (cs : List (List Nat × Cert))
+    (hc : (cs.all fun p => check none (L.only p.1).choices (L.only p.1).facts p.2) = true)
+    (hh : hittable n (cs.map (·.1)) = false) :
+    ∀ V : List Nat, V.length ≤ n → Conflict (L.without V).Allows := by
+  rintro V hV ⟨t, hf, ho⟩
+  have : hittable n (cs.map (·.1)) = true := by
     refine hittable_complete n _ V hV ?_
-    intro c hcm
-    obtain ⟨is, his, rfl⟩ := List.mem_map.mp hcm
+    intro S hS
+    obtain ⟨p, hp, rfl⟩ := List.mem_map.mp hS
     refine Classical.byContradiction fun hno => ?_
-    refine okCycle_sound (List.all_eq_true.mp hc is his) t fun k hk => ht k ?_
-    refine List.mem_filter.mpr ⟨pick_mem hk, ?_⟩
-    simp only [Bool.not_eq_true', List.contains_eq_mem, decide_eq_false_iff_not]
-    exact fun hin => hno ⟨k.src, List.mem_map.mpr ⟨k, hk, rfl⟩, hin⟩
+    have hV : ∀ s ∈ p.1, (!V.contains s) = true := by
+      intro s hs
+      simp only [Bool.not_eq_true', List.contains_eq_mem, decide_eq_false_iff_not]
+      exact fun h => hno ⟨s, hs, h⟩
+    refine check_sound (goal := none) (t := t) _ _ _ (List.all_eq_true.mp hc p hp) ?_ ?_
+    · intro k hk
+      obtain ⟨h1, h2⟩ := List.mem_filter.mp hk
+      exact hf k (List.mem_filter.mpr ⟨h1, hV _ (by simpa using h2)⟩)
+    · intro c hk
+      obtain ⟨h1, h2⟩ := List.mem_filter.mp hk
+      exact ho c (List.mem_filter.mpr ⟨h1, hV _ (by simpa using h2)⟩)
   simp [hh] at this
-
-/-- Giving up exactly these works. -/
-theorem enough {K : List Con} (V : List Nat) (w : List Int)
-    (h : okWorld (without K V) w = true) : ∃ t, Allowed (without K V) t :=
-  ⟨_, okWorld_sound h⟩
 
 end EvidenceKernel.Dating
