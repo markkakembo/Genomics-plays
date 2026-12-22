@@ -1,0 +1,354 @@
+{
+ "title": "1-2 Kings, Jeroboam to Jehu, letting the checker choose between readings of 2 Kgs 1:17, 8:17 and 1 Kgs 16:23, and honouring the overlap clause of 2 Kgs 8:16",
+ "events": [
+  "Jeroboam",
+  "Abijam",
+  "Asa",
+  "Jehoshaphat",
+  "Nadab",
+  "Baasha",
+  "Elah",
+  "Zimri",
+  "Omri",
+  "Ahab",
+  "Ahaziah of Israel",
+  "Jehoram of Judah",
+  "Joram of Israel",
+  "Jehu's coup",
+  "Ahaziah of Judah",
+  "Jehoshaphat's reign ends",
+  "Jehoram of Judah made co-regent"
+ ],
+ "premises": [
+  {
+   "id": "1Kgs15:1",
+   "type": "gap",
+   "from": "Jeroboam",
+   "to": "Abijam",
+   "min": 17,
+   "max": 19,
+   "source": "1Kgs15:1: Abijam begins in year 18 of Jeroboam"
+  },
+  {
+   "id": "1Kgs15:2",
+   "type": "gap",
+   "from": "Abijam",
+   "to": "Asa",
+   "min": 2,
+   "max": 4,
+   "source": "1Kgs15:2: Abijam reigns 3 years; the next reign, Asa, follows at once (no overlap)"
+  },
+  {
+   "id": "1Kgs15:9",
+   "type": "gap",
+   "from": "Jeroboam",
+   "to": "Asa",
+   "min": 19,
+   "max": 21,
+   "source": "1Kgs15:9: Asa begins in year 20 of Jeroboam"
+  },
+  {
+   "id": "1Kgs15:10",
+   "type": "gap",
+   "from": "Asa",
+   "to": "Jehoshaphat",
+   "min": 40,
+   "max": 42,
+   "source": "1Kgs15:10: Asa reigns 41 years; the next reign, Jehoshaphat, follows at once (no overlap)"
+  },
+  {
+   "id": "1Kgs14:20",
+   "type": "gap",
+   "from": "Jeroboam",
+   "to": "Nadab",
+   "min": 21,
+   "max": 23,
+   "source": "1Kgs14:20: Jeroboam reigns 22 years; the next reign, Nadab, follows at once (no overlap)"
+  },
+  {
+   "id": "1Kgs15:25a",
+   "type": "gap",
+   "from": "Asa",
+   "to": "Nadab",
+   "min": 1,
+   "max": 3,
+   "source": "1Kgs15:25a: Nadab begins in year 2 of Asa"
+  },
+  {
+   "id": "1Kgs15:25b",
+   "type": "gap",
+   "from": "Nadab",
+   "to": "Baasha",
+   "min": 1,
+   "max": 3,
+   "source": "1Kgs15:25b: Nadab reigns 2 years; the next reign, Baasha, follows at once (no overlap)"
+  },
+  {
+   "id": "1Kgs15:33a",
+   "type": "gap",
+   "from": "Asa",
+   "to": "Baasha",
+   "min": 2,
+   "max": 4,
+   "source": "1Kgs15:33a: Baasha begins in year 3 of Asa"
+  },
+  {
+   "id": "1Kgs15:33b",
+   "type": "gap",
+   "from": "Baasha",
+   "to": "Elah",
+   "min": 23,
+   "max": 25,
+   "source": "1Kgs15:33b: Baasha reigns 24 years; the next reign, Elah, follows at once (no overlap)"
+  },
+  {
+   "id": "1Kgs16:8a",
+   "type": "gap",
+   "from": "Asa",
+   "to": "Elah",
+   "min": 25,
+   "max": 27,
+   "source": "1Kgs16:8a: Elah begins in year 26 of Asa"
+  },
+  {
+   "id": "1Kgs16:8b",
+   "type": "gap",
+   "from": "Elah",
+   "to": "Zimri",
+   "min": 1,
+   "max": 3,
+   "source": "1Kgs16:8b: Elah reigns 2 years; the next reign, Zimri, follows at once (no overlap)"
+  },
+  {
+   "id": "1Kgs16:15",
+   "type": "gap",
+   "from": "Asa",
+   "to": "Zimri",
+   "min": 26,
+   "max": 28,
+   "source": "1Kgs16:15: Zimri begins in year 27 of Asa"
+  },
+  {
+   "id": "1Kgs16:23a",
+   "type": "gap",
+   "from": "Asa",
+   "to": "Omri",
+   "min": 30,
+   "max": 32,
+   "source": "1Kgs16:23a: Omri begins in year 31 of Asa"
+  },
+  {
+   "id": "1Kgs16:23b",
+   "type": "either",
+   "source": "1Kgs16:23: Omri reigns 12 years; the starting point is interpretation",
+   "options": [
+    {
+     "text": "12 years counted from Asa's year 31",
+     "type": "gap",
+     "from": "Omri",
+     "to": "Ahab",
+     "min": 11,
+     "max": 13
+    },
+    {
+     "text": "12 years counted from Zimri's fall, during the contest with Tibni",
+     "type": "gap",
+     "from": "Zimri",
+     "to": "Ahab",
+     "min": 11,
+     "max": 13
+    }
+   ]
+  },
+  {
+   "id": "1Kgs16:29a",
+   "type": "gap",
+   "from": "Asa",
+   "to": "Ahab",
+   "min": 37,
+   "max": 39,
+   "source": "1Kgs16:29a: Ahab begins in year 38 of Asa"
+  },
+  {
+   "id": "1Kgs16:29b",
+   "type": "gap",
+   "from": "Ahab",
+   "to": "Ahaziah of Israel",
+   "min": 21,
+   "max": 23,
+   "source": "1Kgs16:29b: Ahab reigns 22 years; the next reign, Ahaziah of Israel, follows at once (no overlap)"
+  },
+  {
+   "id": "1Kgs22:41",
+   "type": "gap",
+   "from": "Ahab",
+   "to": "Jehoshaphat",
+   "min": 3,
+   "max": 5,
+   "source": "1Kgs22:41: Jehoshaphat begins in year 4 of Ahab"
+  },
+  {
+   "id": "1Kgs22:42",
+   "type": "gap",
+   "from": "Jehoshaphat",
+   "to": "Jehoshaphat's reign ends",
+   "min": 24,
+   "max": 26,
+   "source": "1Kgs22:42: Jehoshaphat reigns 25 years"
+  },
+  {
+   "id": "1Kgs22:51a",
+   "type": "gap",
+   "from": "Jehoshaphat",
+   "to": "Ahaziah of Israel",
+   "min": 16,
+   "max": 18,
+   "source": "1Kgs22:51a: Ahaziah of Israel begins in year 17 of Jehoshaphat"
+  },
+  {
+   "id": "1Kgs22:51b",
+   "type": "gap",
+   "from": "Ahaziah of Israel",
+   "to": "Joram of Israel",
+   "min": 1,
+   "max": 3,
+   "source": "1Kgs22:51b: Ahaziah of Israel reigns 2 years; the next reign, Joram of Israel, follows at once (no overlap)"
+  },
+  {
+   "id": "2Kgs1:17",
+   "type": "either",
+   "source": "2Kgs1:17: Joram of Israel begins in year 2 of Jehoram of Judah; which beginning is interpretation",
+   "options": [
+    {
+     "text": "year 2 counted from the beginning in 2Kgs8:16",
+     "type": "gap",
+     "from": "Jehoram of Judah",
+     "to": "Joram of Israel",
+     "min": 1,
+     "max": 3
+    },
+    {
+     "text": "year 2 counted from an earlier co-regency",
+     "all": [
+      {
+       "text": "x",
+       "type": "gap",
+       "from": "Jehoram of Judah made co-regent",
+       "to": "Joram of Israel",
+       "min": 1,
+       "max": 3
+      },
+      {
+       "type": "before",
+       "first": "Jehoram of Judah made co-regent",
+       "second": "Jehoram of Judah"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "2Kgs3:1a",
+   "type": "gap",
+   "from": "Jehoshaphat",
+   "to": "Joram of Israel",
+   "min": 17,
+   "max": 19,
+   "source": "2Kgs3:1a: Joram of Israel begins in year 18 of Jehoshaphat"
+  },
+  {
+   "id": "2Kgs3:1b",
+   "type": "gap",
+   "from": "Joram of Israel",
+   "to": "Jehu's coup",
+   "min": 11,
+   "max": 13,
+   "source": "2Kgs3:1b: Joram of Israel reigns 12 years; the next reign, Jehu's coup, follows at once (no overlap)"
+  },
+  {
+   "id": "2Kgs8:16",
+   "type": "gap",
+   "from": "Joram of Israel",
+   "to": "Jehoram of Judah",
+   "min": 4,
+   "max": 6,
+   "source": "2Kgs8:16: Jehoram of Judah begins in year 5 of Joram of Israel"
+  },
+  {
+   "id": "2Kgs8:17",
+   "type": "either",
+   "source": "2Kgs8:17: Jehoram of Judah reigns 8 years; the starting point is interpretation",
+   "options": [
+    {
+     "text": "8 years counted from the beginning in 2Kgs8:16",
+     "type": "gap",
+     "from": "Jehoram of Judah",
+     "to": "Ahaziah of Judah",
+     "min": 7,
+     "max": 9
+    },
+    {
+     "text": "8 years counted from Jehoshaphat's death",
+     "type": "gap",
+     "from": "Jehoshaphat's reign ends",
+     "to": "Ahaziah of Judah",
+     "min": 7,
+     "max": 9
+    }
+   ]
+  },
+  {
+   "id": "2Kgs8:25",
+   "type": "gap",
+   "from": "Joram of Israel",
+   "to": "Ahaziah of Judah",
+   "min": 11,
+   "max": 13,
+   "source": "2Kgs8:25: Ahaziah of Judah begins in year 12 of Joram of Israel"
+  },
+  {
+   "id": "2Kgs8:26",
+   "type": "gap",
+   "from": "Ahaziah of Judah",
+   "to": "Jehu's coup",
+   "min": 0,
+   "max": 2,
+   "source": "2Kgs8:26: Ahaziah of Judah reigns 1 years; the next reign, Jehu's coup, follows at once (no overlap)"
+  },
+  {
+   "id": "2Kgs9:29",
+   "type": "gap",
+   "from": "Joram of Israel",
+   "to": "Ahaziah of Judah",
+   "min": 10,
+   "max": 12,
+   "source": "2Kgs9:29: Ahaziah of Judah begins in year 11 of Joram of Israel"
+  },
+  {
+   "id": "2Kgs8:16-clause",
+   "type": "gap",
+   "from": "Jehoram of Judah",
+   "to": "Jehoshaphat's reign ends",
+   "min": 0,
+   "source": "2Kgs8:16: Jehoram begins 'Jehoshaphat being then king of Judah' (same year allowed)"
+  }
+ ],
+ "claims": [
+  {
+   "id": "min",
+   "text": "Jeroboam to Jehu lasted at least 91 years",
+   "min": 91,
+   "type": "gap",
+   "from": "Jeroboam",
+   "to": "Jehu's coup"
+  },
+  {
+   "id": "max",
+   "text": "Jeroboam to Jehu lasted at most 95 years",
+   "max": 95,
+   "type": "gap",
+   "from": "Jeroboam",
+   "to": "Jehu's coup"
+  }
+ ]
+}
