@@ -48,6 +48,15 @@ class RefutedGeneralisation(unittest.TestCase):
         self.assertLess(chain.capacity(30, 6, q)[0], chain.capacity(30, 5, q)[0] - 3e-7)
 
 
+class FixedP(unittest.TestCase):
+    def test_chain_can_fail_at_a_fixed_p(self):
+        # Without the maximum over p the inequality is false even for 1/(s+5).
+        a, b = chain.information(20, 19, 0.01), chain.information(20, 20, 0.01)
+        self.assertAlmostEqual(a, 0.00110178, places=8)
+        self.assertAlmostEqual(b, 0.00109850, places=8)
+        self.assertLess(b, a)
+
+
 class Certificate(unittest.TestCase):
     def test_certificate_passes(self):
         self.assertTrue(cert.verify()["ok"])

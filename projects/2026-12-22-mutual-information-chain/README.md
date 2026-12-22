@@ -54,12 +54,13 @@ The question does not name its unit; the values match in bits.
 
 - **Matching the mean output.** Choosing a new p so the average output is unchanged makes the input more spread out for 1/(s+5) in every case tried,
   but fails for other convex readouts at large p. It is not used.
-- **A fixed p.** The step from k to k+1 can lose information at a poorly chosen p, so the proof has to use the best p.
+- **A fixed p.** The question suggests the chain may hold for 1/(s+5) even without the maximum over p. It does not. For n = 20 and p = 0.01,
+  I(19X₁+X₂₀; Y) = 0.0011018 nats but I(20X₁; Y) = 0.0010985 nats. So the proof has to use the best p.
 
 ## Limits
 
-- The MathOverflow page could not be opened from the build environment. The question text came from the Left to Solve catalogue, and any later answers or
-  comments there were not seen. Web searches found no earlier proof, which is weak evidence. No priority claim is made.
+- The MathOverflow thread was read through the Stack Exchange API on 2026-12-22: no answers, and no proof or refutation in the comments.
+  Web searches found no earlier proof either. That is not a full literature review, and no priority claim is made.
 - For *all* convex decreasing readouts the chain also survived numerical attack, but this is **unproved** here.
 - The numerical tests check each proof step for n ≤ 25. They support the proof and do not replace it.
 - Mutual information with binary readouts appears in gene-network and coevolution work, including [epistasis-gap](../2026-12-05-epistasis-gap/).
