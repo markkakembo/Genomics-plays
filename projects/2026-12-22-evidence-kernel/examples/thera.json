@@ -1,0 +1,55 @@
+{
+ "title": "Thera eruption, 2023 radiocarbon range",
+ "events": [
+  "eruption",
+  "New Kingdom begins"
+ ],
+ "premises": [
+  {
+   "id": "Therasia2023",
+   "type": "range",
+   "event": "eruption",
+   "earliest": "1610 BCE",
+   "latest": "1510 BCE",
+   "source": "Pearson et al. 2023, doi:10.1038/s41598-023-33696-w (95.4 % range, no offset)"
+  },
+  {
+   "id": "NewKingdomFirst",
+   "type": "before",
+   "first": "New Kingdom begins",
+   "second": "eruption",
+   "source": "archaeological argument reported in Pearson et al. 2023, doi:10.1038/s41598-023-33696-w"
+  },
+  {
+   "id": "NewKingdomHigh",
+   "type": "range",
+   "event": "New Kingdom begins",
+   "earliest": "1570 BCE",
+   "latest": "1540 BCE",
+   "source": "c. 1560 'or a decade or so earlier' to the conventional 1540, as reported in Pearson et al. 2023, doi:10.1038/s41598-023-33696-w"
+  }
+ ],
+ "claims": [
+  {
+   "id": "after1570",
+   "text": "The eruption was later than 1570 BCE",
+   "type": "range",
+   "event": "eruption",
+   "earliest": "1569 BCE"
+  },
+  {
+   "id": "after1541",
+   "text": "The eruption was 1539 BCE or later",
+   "type": "range",
+   "event": "eruption",
+   "earliest": "1539 BCE"
+  },
+  {
+   "id": "is1611",
+   "text": "The eruption was 1611 BCE or earlier",
+   "type": "range",
+   "event": "eruption",
+   "latest": "1611 BCE"
+  }
+ ]
+}

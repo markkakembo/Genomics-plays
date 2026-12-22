@@ -45,6 +45,7 @@ For cloud deployment, see [architecture and deployment notes](docs/ARCHITECTURE.
 
 Small, tested builds, each in its own folder with its own README, tests and sources.
 
+- [evidence-kernel](projects/2026-12-22-evidence-kernel/): Lean-checked verdicts for questions outside mathematics, always relative to named premises. Includes a dating checker (tried on the Thera eruption and the reigns in 1–2 Kings) and a DNA checker (variant reports and minimum edit distance). Prototype, not expert-reviewed.
 - [mutual-information-chain](projects/2026-12-22-mutual-information-chain/): a proof, for every n, that concentrating random load on one variable never lowers the best information a 1/(s+5) binary readout can give (MathOverflow 418877). Not yet peer reviewed.
 - [african-gradients](projects/2026-12-05-african-gradients/): how differently natural selection has acted inside Africa. APOL1 G1, the kidney-disease risk allele, differentiates Nigerian from Kenyan panels five times more strongly than Europeans differ from West Africans across their whole genomes, while sickle and Duffy-null show no differentiation at all.
 - [epistasis-gap](projects/2026-12-05-epistasis-gap/): how much evidence an alignment really carries that two protein sites are coupled, once shared ancestry is accounted for. Shows that the usual permutation null flags 56–75% of uncoupled pairs at a nominal 5% level, and that eight times the sequences buys almost no power.
