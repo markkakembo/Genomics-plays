@@ -85,12 +85,21 @@ Omri-Tibni contest. With both re-readings the text is consistent, and the span i
 Lean checks the minimum of two and that each pair works; that no other pair works is the search program's finding.
 This shows that the re-readings are *sufficient*, not that they are what happened.
 
+Two things about the model matter here:
+- "No overlapping reigns" is our assumption, not the text's. It is built into every premise that gives a
+  reign length. The conflict between 2 Kgs 1:17 and 8:16 does not depend on it.
+- 2 Kgs 8:16 says Jehoram of Judah began to reign "Jehoshaphat being then king of Judah", which itself
+  describes an overlap. The model leaves that clause out. `kings_reread.json` still ends Jehoshaphat's reign
+  where Jehoram's sole reign begins, so it does not honour the clause, and the 91-95 year span depends on that model.
+
 ### Trusted, and not proved
 - The translation from JSON to Lean (dates, HGVS notation). Read `Case.lean` if a verdict matters.
-- The premises themselves. The verse data was entered from memory; 1 Kgs 15:10, 16:23, 16:29, 22:41 and
-  2 Kgs 1:17, 8:16, 8:25, 9:29 were matched to search results, the rest were not.
-- The HBB sequence was entered from memory. It translates to the expected 147 residues, but silent errors
-  would survive that. Confirm it against NM_000518.5.
+- The premises themselves. Lean checks what follows from them, not whether they are true.
+
+### Source checks (2026-12-22)
+- **HBB:** the reference is identical to the coding sequence of NM_000518.5 fetched from NCBI (444 bases).
+- **1-2 Kings:** all 28 figures match the King James text (Project Gutenberg eBook 10). Other textual
+  traditions, such as the Greek, were not compared and may give different figures.
 
 ### Not supported
 - Dating: "either/or" premises (such as a list of candidate ice-core layers), probabilities, and durations
