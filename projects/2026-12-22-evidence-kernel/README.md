@@ -86,6 +86,12 @@ Omri-Tibni contest. With both re-readings the text is consistent, and the span i
 Lean checks the minimum of two and that each pair works; that no other pair works is the search program's finding.
 This shows that the re-readings are *sufficient*, not that they are what happened.
 
+**Prior work.** Rodger C. Young tested alternative readings of these reigns systematically with decision tables
+("Tables of Reign Lengths from the Hebrew Court Recorders", JETS 48/2, 2005). The co-regency and Omri–Tibni
+readings are long established (Thiele and others). What this checker adds is a machine-checked proof of each
+step, not the readings themselves. The figures used are those of the King James text (the Hebrew tradition);
+the Greek (Old Greek/Septuagint) figures differ in places and were not modelled.
+
 Two things about the model matter here:
 - "No overlapping reigns" is our assumption, not the text's. It is built into every premise that gives a
   reign length. The conflict between 2 Kgs 1:17 and 8:16 does not depend on it.
